@@ -4,7 +4,9 @@ Luật chung của repo ở [../CLAUDE.md](../CLAUDE.md). Đọc [docs/pbz-tool-
 
 Mod: danh sách, thứ tự cài và cách gỡ ở [docs/pbz-mods-cai-dat.md](docs/pbz-mods-cai-dat.md). File mod nằm ở repo private `duymai1612/game-tuner-mods`, ko commit file mod vào repo này.
 
-Cheatsheet (cơ chế Sát Khí/Phá Thủ, đồ nên dùng, chỗ nâng cấp, map 100%, mốc dễ lỡ map 2-3) ở [docs/pbz-cheatsheet.md](docs/pbz-cheatsheet.md). Tra thêm được gì mới thì cập nhật vào đó.
+Cheatsheet (cơ chế Sát Khí/Phá Thủ, đồ nên dùng, chỗ nâng cấp, map 100%, mốc dễ lỡ từng map, thứ tự map, kết thúc) ở [docs/pbz-cheatsheet.md](docs/pbz-cheatsheet.md). Tra thêm được gì mới thì cập nhật vào đó.
+
+Lộ trình từng bước theo save hiện tại ở [docs/pbz-lo-trinh.html](docs/pbz-lo-trinh.html), bản xem trên claude.ai: https://claude.ai/artifact/1afTJKMVk2z6rGTCvUXbav. Check save xong thì sửa file này rồi publish lại vào cùng link (Artifact tool, cùng `file_path` hoặc truyền `url`).
 
 ## Luật
 - Chỉ sửa slot mà Continue load (`__Advanced__.LastContinueSlot`); tool mặc định làm vậy, `list` đánh dấu slot đó.
