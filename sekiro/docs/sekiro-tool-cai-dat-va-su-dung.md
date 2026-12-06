@@ -10,6 +10,8 @@ C:\Users\<user>\AppData\Roaming\Sekiro\<SteamID64>\S0000.sl2
 
 `S0000.sl2.bak` cạnh đó là bản game tự backup. Steam Auto-Cloud đồng bộ cả thư mục này.
 
+Có mod Việt hoá (`mods\msg\engus\*.msgbnd.dcx`) thì tool đọc tên tiếng Việt từ đó lúc chạy và in dạng `Tên Việt (English)`; tìm item bằng tên Việt cũng được. Thư mục game tự dò ở `/mnt/*/SteamLibrary/steamapps/common/Sekiro`, khác thì đặt `SEKIRO_GAME`. Tên tiếng Việt ko được chép vào repo.
+
 Tool tự tìm save trong `/mnt/c/Users/*/AppData/Roaming/Sekiro/*/`. Nằm chỗ khác thì thêm `--save` hoặc đặt `SEKIRO_SAVE`.
 
 ## Lệnh
@@ -20,6 +22,8 @@ Chạy từ `sekiro/`:
 python3 sekiro_save_tool.py info                    # máu, posture, Attack Power, sen, XP, skill point, đồ đang lắp
 python3 sekiro_save_tool.py progress                # boss đã hạ, Sculptor's Idol đã thắp (đọc từ event flag)
 python3 sekiro_save_tool.py items                   # đồ đang mang, key item, rương ở Sculptor's Idol
+python3 sekiro_save_tool.py checklist               # Prayer Bead, Gourd Seed, prosthetic, truyền thư, boss
+python3 sekiro_save_tool.py checklist --page docs/sekiro-checklist.html   # cập nhật dữ liệu trang checklist
 python3 sekiro_save_tool.py addable                 # danh sách item add-item tạo được
 python3 sekiro_save_tool.py add-sen 20000           # cộng sen
 python3 sekiro_save_tool.py set-sen 50000           # đặt sen
@@ -96,10 +100,15 @@ Cờ ID `RAAGZnnn`: R = region (chữ số hàng chục triệu), AA = area, G =
 
 ID cờ boss và tượng lấy từ SoulSplitter (`src/SoulMemory/Sekiro/Boss.cs`, `Idol.cs`).
 
+## Checklist
+
+`sekiro_checklist.json` ghi chỗ lấy 40 Prayer Bead, 9 Gourd Seed, 10 prosthetic, 5 truyền thư và 15 boss (theo Sekiro Wiki trên Fandom). `checklist` ghép với save: prosthetic, truyền thư, boss, tượng biết chắc; Prayer Bead và Gourd Seed save chỉ có số lượng nên trang để anh tick tay.
+
 ## Nguồn
 
 - [alfizari/Sekiro-Save-Editor](https://github.com/alfizari/Sekiro-Save-Editor): offset túi đồ, rương, bảng tên item (`sekiro_items.json` lấy từ đây).
 - Crate Rust [`sekiro`](https://docs.rs/crate/sekiro/latest/source/src/sprj/player_game_data.rs): thứ tự trường trong `PlayerInfo`.
 - [FrankvdStam/SoulSplitter](https://github.com/FrankvdStam/SoulSplitter): ID cờ boss và Sculptor's Idol, cách tính block/zone.
 - Crate `sekiro` [event_flag.rs](https://docs.rs/crate/sekiro/latest/source/src/sprj/event_flag.rs): cấu trúc `FD4VirtualMemoryFlag`.
+- [Sekiro Wiki (Fandom)](https://sekiro.fandom.com): vị trí item trong `sekiro_checklist.json` (CC BY-SA).
 - [uberhalit/SimpleSekiroSavegameHelper](https://github.com/uberhalit/SimpleSekiroSavegameHelper): import/backup save.

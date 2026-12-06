@@ -7,6 +7,7 @@ Reads and edits S0000.sl2. Aimed at skipping the grind, not the game:
   progress        bosses beaten and Sculptor's Idols lit (from event flags)
   items           held items, key items and storage (Sculptor's Idol chest)
   addable         items `add-item` knows how to create
+  checklist       Prayer Beads, Gourd Seeds, prosthetics, texts, bosses vs where to find them
   set-sen/add-sen sen you carry
   skill-points    set unspent skill points
   set-qty         quantity of an item you already own
@@ -207,6 +208,101 @@ def item_name(cat, item_id):
     return NAMES.get(cat, {}).get(item_id, f"? {item_id}")
 
 
+# ---------------------------------------------------------------- Vietnamese names
+# If the Việt hoá mod is installed through Mod Engine, its text archives hold
+# the names the player sees. Read them at run time; never copy them into git.
+def find_game_dir():
+    env = os.environ.get("SEKIRO_GAME")
+    if env:
+        return env
+    for pat in ("/mnt/*/SteamLibrary/steamapps/common/Sekiro",
+                "/mnt/c/Program Files (x86)/Steam/steamapps/common/Sekiro"):
+        hits = sorted(glob.glob(pat))
+        if hits:
+            return hits[0]
+    return None
+
+
+def _dcx(path):
+    import zlib
+    with open(path, "rb") as f:
+        d = f.read()
+    if d[:4] != b"DCX\0" or d[0x28:0x2C] != b"DFLT":
+        raise ValueError("not a DFLT DCX")
+    return zlib.decompress(d[0x4C:])
+
+
+def _bnd4(raw):
+    n = struct.unpack_from("<I", raw, 0x0C)[0]
+    es = struct.unpack_from("<Q", raw, 0x20)[0]
+    out = {}
+    for i in range(n):
+        o = 0x40 + i * es
+        size = struct.unpack_from("<Q", raw, o + 0x08)[0]
+        off = struct.unpack_from("<I", raw, o + 0x18)[0]
+        noff = struct.unpack_from("<I", raw, o + (0x20 if es >= 0x24 else 0x1C))[0]
+        e = noff
+        while raw[e:e + 2] != b"\0\0":
+            e += 2
+        out[raw[noff:e].decode("utf-16le").split("\\")[-1]] = raw[off:off + size]
+    return out
+
+
+def _fmg(b):
+    groups = struct.unpack_from("<I", b, 0x0C)[0]
+    table = struct.unpack_from("<Q", b, 0x18)[0]
+    res = {}
+    for g in range(groups):
+        idx, first, last = struct.unpack_from("<iii", b, 0x28 + g * 16)
+        for k, id_ in enumerate(range(first, last + 1)):
+            so = struct.unpack_from("<Q", b, table + (idx + k) * 8)[0]
+            if not so:
+                continue
+            e = so
+            while b[e:e + 2] != b"\0\0":
+                e += 2
+            res[id_] = b[so:e].decode("utf-16le")
+    return res
+
+
+def load_vi_names():
+    game = find_game_dir()
+    vi = {CAT_GOODS: {}, CAT_WEAPON: {}, "idol": {}}
+    if not game:
+        return vi
+    msg = os.path.join(game, "mods", "msg", "engus")
+    try:
+        item = _bnd4(_dcx(os.path.join(msg, "item.msgbnd.dcx")))
+        vi[CAT_GOODS] = _fmg(item["アイテム名.fmg"])
+        vi[CAT_WEAPON] = _fmg(item["武器名.fmg"])
+        menu = _bnd4(_dcx(os.path.join(msg, "menu.msgbnd.dcx")))
+        vi["idol"] = {k: v for k, v in _fmg(menu["NTC_メニューテキスト.fmg"]).items() if 201000 <= k < 203000}
+    except (OSError, KeyError, ValueError, struct.error):
+        pass
+    return vi
+
+
+VI = load_vi_names()
+
+
+def vi_name(cat, item_id):
+    v = VI.get(cat, {}).get(item_id)
+    return None if not v or v.startswith("<?") or v.strip("- ") == "" else v
+
+
+def show_name(cat, item_id):
+    """English name, plus the in-game Vietnamese one when the mod is installed."""
+    en = item_name(cat, item_id)
+    v = vi_name(cat, item_id)
+    return f"{v} ({en})" if v and v != en else en
+
+
+def idol_vi(flag):
+    # idol flag 1AAG0NNN <-> menu text 20AAGN (e.g. 11100003 -> 201103)
+    area, group, n = flag // 100_000 % 100, flag // 10_000 % 10, flag % 1000
+    return VI["idol"].get(200000 + area * 100 + group * 10 + n)
+
+
 def goods_by_query(query, pool):
     """Resolve a goods name or id among `pool` (iterable of ids)."""
     pool = list(pool)
@@ -214,8 +310,9 @@ def goods_by_query(query, pool):
         hits = [i for i in pool if i == int(query)]
     else:
         q = query.lower()
-        hits = [i for i in pool if item_name(CAT_GOODS, i).lower() == q] or \
-               [i for i in pool if q in item_name(CAT_GOODS, i).lower()]
+        names = {i: (item_name(CAT_GOODS, i).lower(), (vi_name(CAT_GOODS, i) or "").lower()) for i in pool}
+        hits = [i for i, ns in names.items() if q in ns] or \
+               [i for i, ns in names.items() if any(q in n for n in ns if n)]
     if not hits:
         return None
     if len(hits) > 1:
@@ -546,7 +643,7 @@ def cmd_info(args, save):
 
     def label(h):
         e = handles.get(h)
-        return e.name if e else ("(trống)" if h in (0, 0xFFFFFFFF) else f"? {h:#x}")
+        return show_name(e.cat, e.item_id) if e else ("(trống)" if h in (0, 0xFFFFFFFF) else f"? {h:#x}")
 
     beads = find_entry(slot, 4000, "key")
     print(f"slot {slot.n}")
@@ -578,7 +675,7 @@ def cmd_progress(args, save):
             on = slot.flag(f)
             total += 1
             lit += bool(on)
-            marks.append(("x" if on else " ", n))
+            marks.append(("x" if on else " ", f"{idol_vi(f)} ({n})" if idol_vi(f) else n))
         note = "  (map cờ vùng này chưa kiểm bằng save thật)" if unverified else ""
         print(f"  {area} {sum(m == 'x' for m, _ in marks)}/{len(marks)}{note}")
         for m, n in marks:
@@ -595,7 +692,7 @@ def cmd_items(args, save):
         for e in sorted(entries, key=lambda e: (e.cat, e.item_id)):
             if e.cat == CAT_ARMOR and not args.all:
                 continue
-            print(f"  {cat_name.get(e.cat, '?'):10} {e.item_id:>7}  x{e.qty:<4} {e.name}")
+            print(f"  {cat_name.get(e.cat, '?'):10} {e.item_id:>7}  x{e.qty:<4} {show_name(e.cat, e.item_id)}")
 
 
 def cmd_addable(args, save):
@@ -684,6 +781,71 @@ def cmd_add_item(args, save):
     write_save(args, save, slot, changes)
 
 
+def checklist_data(slot):
+    with open(os.path.join(HERE, "sekiro_checklist.json"), encoding="utf-8") as f:
+        ck = json.load(f)
+    keys = {e.item_id: e.qty for e in slot.goods("key")}
+    held_goods = {e.item_id: e.qty for e in slot.goods("held")}
+    weapons = {e.item_id for e in slot.held() if e.cat == CAT_WEAPON}
+    necklaces = sum(1 for i in range(4100, 4110) if i in keys)
+    gourd = held_goods.get(GOODS_HEALING_GOURD, 0)
+    out = {
+        "beads_have": keys.get(4000, 0) + 4 * necklaces, "beads_loose": keys.get(4000, 0), "necklaces": necklaces,
+        "seeds_held": keys.get(4400, 0), "gourd_uses": gourd,
+        "seeds_used_est": max(gourd - 1, 0),
+        "areas": ck["areas"], "prayer_beads": ck["prayer_beads"], "gourd_seeds": ck["gourd_seeds"],
+        "prosthetics": [], "texts": [], "memories": [], "idols": [],
+        "vi_names": bool(VI[CAT_GOODS]),
+    }
+    for p in ck["prosthetics"]:
+        out["prosthetics"].append(dict(p, en=item_name(CAT_WEAPON, p["weapon"]), vi=vi_name(CAT_WEAPON, p["weapon"]),
+                                       have=p["weapon"] in weapons))
+    for t in ck["texts"]:
+        out["texts"].append(dict(t, en=item_name(CAT_GOODS, t["goods"]), vi=vi_name(CAT_GOODS, t["goods"]),
+                                 have=t["goods"] in keys))
+    for m in ck["memories"]:
+        vi = vi_name(CAT_GOODS, m["goods"]) if m["goods"] else None
+        if vi and " - " in vi:
+            vi = vi.split(" - ", 1)[1]
+        out["memories"].append(dict(m, vi=vi, beaten=bool(slot.flag(m["flag"])),
+                                    memory_unused=bool(m["goods"] and m["goods"] in keys)))
+    for area, idols in IDOL_FLAGS:
+        for f, n in idols:
+            out["idols"].append({"area": area, "en": n, "vi": idol_vi(f), "lit": bool(slot.flag(f)),
+                                 "verified": flag_verified(f)})
+    out["names"] = {"bead": vi_name(CAT_GOODS, 4000), "seed": vi_name(CAT_GOODS, 4400)}
+    return out
+
+
+def cmd_checklist(args, save):
+    slot = pick_slot(save, args.slot)
+    data = checklist_data(slot)
+    if args.page:
+        import re
+        with open(args.page, encoding="utf-8") as f:
+            html = f.read()
+        blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+        new, n = re.subn(r'(<script id="data" type="application/json">).*?(</script>)',
+                         lambda m: m.group(1) + blob + m.group(2), html, count=1, flags=re.S)
+        if n != 1:
+            die(f"no <script id=\"data\"> block in {args.page}")
+        with open(args.page, "w", encoding="utf-8") as f:
+            f.write(new)
+        print(f"updated {args.page}")
+        return
+    if args.json:
+        with open(args.json, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
+        print(f"wrote {args.json}")
+        return
+    print(f"Prayer Bead: {data['beads_have']}/40 (rời {data['beads_loose']}, chuỗi {data['necklaces']})")
+    print(f"Gourd Seed: đang giữ {data['seeds_held']}, Healing Gourd {data['gourd_uses']} lần uống "
+          f"(~{data['seeds_used_est']} hạt đã nộp Emma)/9")
+    print("Prosthetic: " + ", ".join(f"[{'x' if p['have'] else ' '}] {p['vi'] or p['en']}" for p in data["prosthetics"]))
+    print("Truyền thư: " + ", ".join(f"[{'x' if t['have'] else ' '}] {t['vi'] or t['en']}" for t in data["texts"]))
+    print("Boss: " + ", ".join(f"[{'x' if m['beaten'] else ' '}] {m['vi'] or m['en']}" for m in data["memories"]))
+
+
 def cmd_restore(args, save_path):
     if game_running():
         die("sekiro.exe is running; quit first.")
@@ -709,6 +871,9 @@ def main():
     p = sub.add_parser("items", help="held items, key items, storage")
     p.add_argument("--all", action="store_true", help="also list the memory/appearance entries")
     sub.add_parser("addable", help="items add-item can create")
+    p = sub.add_parser("checklist", help="beads, seeds, prosthetics, texts, bosses, idols vs where to find them")
+    p.add_argument("--json", help="write the checklist data as JSON")
+    p.add_argument("--page", help="refresh the data block of docs/sekiro-checklist.html in place")
     p = sub.add_parser("set-sen", help="set carried sen")
     p.add_argument("value", type=int)
     p = sub.add_parser("add-sen", help="add to carried sen")
@@ -732,7 +897,7 @@ def main():
         return cmd_restore(args, path)
     save = Save(path)
     cmds = {
-        "info": cmd_info, "progress": cmd_progress, "items": cmd_items, "addable": cmd_addable,
+        "info": cmd_info, "progress": cmd_progress, "checklist": cmd_checklist, "items": cmd_items, "addable": cmd_addable,
         "set-sen": cmd_set_sen, "add-sen": lambda a, s: cmd_set_sen(a, s, add=True),
         "skill-points": cmd_skill_points, "set-qty": cmd_set_qty, "add-item": cmd_add_item,
     }

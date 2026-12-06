@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist item Sekiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap">
+<style>
+/* VOICE everyday: a shinobi's loot ledger, terse, scannable while playing
+   IDEA a scroll map read left to right: each area a column, each find a seal dot that turns vermilion when taken
+   PICTURE area x category dot matrix (beads, seeds, tools, texts, bosses, idols), filled from the save + your ticks
+   COLOUR white paper, sumi ink, vermilion seal red, ash grey; night = sumi ground
+   TYPE Noto Serif 700 titles + Be Vietnam Pro text (Vietnamese diacritics)
+   LAYOUT laptop: title + figures, matrix full width, then area tabs and the list; phone: matrix scrolls sideways, list stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#161412,#ece8e2);--mut:light-dark(#6b6660,#a29c94);--line:light-dark(#e4e0da,#2c2926);--red:light-dark(#c8102e,#f0525f);--redsoft:light-dark(#fbe7ea,#3a1a1e);--ash:light-dark(#f3f1ee,#1c1a18)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Noto Serif",Georgia,serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.6vw,46px)}
+h2{font-size:clamp(21px,2.6vw,27px);margin-bottom:12px}
+.lede{font-size:17px;max-width:70ch;margin:10px 0 0}
+.lede b{color:var(--red)}
+.mut{color:var(--mut);font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));border-top:3px solid var(--ink);margin-top:20px}
+.fg{padding:10px 12px 8px 0;border-bottom:1px solid var(--line)}
+.fg .v{font-family:"Noto Serif",serif;font-size:clamp(22px,2.8vw,30px);font-weight:700;white-space:nowrap}
+.fg .k{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+.mx{border-collapse:collapse;min-width:820px;width:100%}
+.mx th{font-size:13px;font-weight:600;text-align:left;padding:6px 8px;vertical-align:bottom;border-bottom:2px solid var(--ink)}
+.mx td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.mx td:first-child{font-weight:600;font-size:14px;white-space:nowrap;width:7.5em}
+.mx tr.cur th.cur{color:var(--red)}
+.dots{display:flex;flex-wrap:wrap;gap:4px}
+.d{width:13px;height:13px;border-radius:3px;border:1.5px solid var(--mut);display:block}
+.d.on{background:var(--red);border-color:var(--red)}
+.d.lk{background:repeating-linear-gradient(45deg,var(--red) 0 2px,transparent 2px 4px);border-color:var(--red)}
+.d.late{border-style:dashed;opacity:.6}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:14px;color:var(--mut);align-items:center}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tabs button{font:500 14px "Be Vietnam Pro",sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,.row input:focus-visible,.tools button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+.grp h3{font-size:16px;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.grp h3 small{font-weight:500;color:var(--mut);font-size:14px;white-space:nowrap}
+.grp{margin-bottom:22px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.row input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--red);cursor:pointer}
+.row .t{font-weight:600}
+.row .t i{font-style:normal;font-weight:500;color:var(--mut)}
+.row .h{font-size:15px;margin-top:2px}
+.row .s{display:inline-block;font-size:13px;padding:0 7px;border-radius:99px;margin-left:6px;white-space:nowrap;font-weight:500;vertical-align:1px}
+.s.auto{background:var(--redsoft);color:var(--red)}
+.s.guess{background:var(--ash);color:var(--mut)}
+.s.late{background:var(--ash);color:var(--mut)}
+.row.done .t,.row.done .h{color:var(--mut)}
+.row.done .t{text-decoration:line-through;text-decoration-color:var(--red)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools label{display:inline-flex;gap:8px;align-items:center;font-size:15px;min-height:44px;cursor:pointer}
+.tools input{width:20px;height:20px;accent-color:var(--red)}
+.tools button{font:500 14px "Be Vietnam Pro",sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+footer{border-top:1px solid var(--line)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <h1>Checklist item Sekiro</h1>
+    <p class="lede" id="lede">Đọc từ save ngày 27/07/2026.</p>
+    <div class="figs" id="figs"></div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0">
+  <div class="in">
+    <h2>Mỗi vùng còn gì</h2>
+    <div class="scroll"><table class="mx" id="mx"></table></div>
+    <div class="legend">
+      <span><i class="d on"></i>có rồi (từ save hoặc anh tick)</span>
+      <span><i class="d lk"></i>đoán từ save</span>
+      <span><i class="d"></i>chưa lấy</span>
+      <span><i class="d late"></i>chỉ có sau sự kiện cốt truyện</span>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--ash)">
+  <div class="in">
+    <h2>Danh sách theo vùng</h2>
+    <div class="tabs" id="tabs" role="toolbar" aria-label="Chọn vùng"></div>
+    <div class="tools">
+      <label><input type="checkbox" id="hideDone"> Ẩn món đã có</label>
+      <label><input type="checkbox" id="hideLate" checked> Ẩn món chỉ có về sau</label>
+      <button type="button" id="reset">Xoá tick tay</button>
+      <span class="mut" id="saved"></span>
+    </div>
+    <div class="cols" id="list"></div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="in mut">
+    Trạng thái tự động: prosthetic, truyền thư, boss và tượng đọc thẳng từ save bằng <code>sekiro_save_tool.py checklist</code>. Prayer Bead và Gourd Seed save chỉ cho biết số lượng chứ ko biết lấy ở đâu, nên anh tick tay; tick lưu trên trình duyệt này. Vị trí lấy từ Sekiro Wiki (Fandom), tên tiếng Việt lấy từ bản Việt hoá anh đang cài. Lộ trình chơi: <a href="https://claude.ai/artifact/HfYDnS4uEaXiyqxBKPYRHZ">Lộ trình Sekiro</a>.
+  </div>
+</footer>
+
+<script id="data" type="application/json">{"beads_have": 1, "beads_loose": 1, "necklaces": 0, "seeds_held": 0, "gourd_uses": 2, "seeds_used_est": 1, "areas": ["Ashina Outskirts", "Hirata Estate", "Ashina Castle", "Ashina Reservoir", "Abandoned Dungeon", "Senpou Temple", "Sunken Valley", "Ashina Depths", "Fountainhead Palace"], "prayer_beads": [{"area": "Ashina Outskirts", "src": "General Naomori Kawarada", "how": "Miniboss sau tượng Outskirts Wall - Gate Path. Cũng rơi 1 Gourd Seed."}, {"area": "Ashina Outskirts", "src": "Chained Ogre", "how": "Miniboss ở Outskirts Wall - Stairway. Dùng Flame Vent."}, {"area": "Ashina Outskirts", "src": "General Tenzen Yamauchi", "how": "Miniboss trước Underbridge Valley."}, {"area": "Ashina Outskirts", "src": "Rương trên xà nhà", "how": "Sau khi hạ Gyoubu: trong pháo đài nơi gặp Tengu of Ashina, grapple lên xà cao nhất."}, {"area": "Ashina Outskirts", "src": "Blazing Bull", "how": "Miniboss ở Ashina Castle Gate."}, {"area": "Ashina Outskirts", "src": "Shigekichi of the Red Guard", "how": "Sau đợt xâm lược cuối của Central Forces, qua Underbridge Valley.", "late": true}, {"area": "Hirata Estate", "src": "Shinobi Hunter Enshin of Misen", "how": "Miniboss ở Bamboo Thicket Slope."}, {"area": "Hirata Estate", "src": "Juzou the Drunkard", "how": "Miniboss trước Hirata Estate - Main Hall."}, {"area": "Hirata Estate", "src": "Rương sau tường Shinobi", "how": "Tường có cuộn giấy, hành lang có cung thủ và kiếm sĩ, ngay trước Hirata Audience Chamber."}, {"area": "Hirata Estate", "src": "Lone Shadow Masanaga the Spear-Bearer", "how": "Hirata bản Father's Bell Charm, cuối Bamboo Thicket Slope.", "late": true}, {"area": "Hirata Estate", "src": "Juzou the Drunkard (lần 2)", "how": "Hirata bản Father's Bell Charm, trước Main Hall.", "late": true}, {"area": "Ashina Castle", "src": "General Kuranosuke Matsumoto", "how": "Miniboss trên đỉnh cầu thang lên Ashina Castle."}, {"area": "Ashina Castle", "src": "Rương sau tường Shinobi", "how": "Upper Tower - Antechamber, giữa hai bộ giáp, sau mấy Isshin's Pupil đang bàn bản đồ."}, {"area": "Ashina Castle", "src": "Ashina Elite - Jinsuke Saze", "how": "Miniboss ở Upper Tower - Ashina Dojo."}, {"area": "Ashina Castle", "src": "Dungeon Memorial Mob", "how": "Mua 1400 sen ở Abandoned Dungeon Entrance."}, {"area": "Ashina Castle", "src": "Lone Shadow Masanaga the Spear-Bearer", "how": "Sau đợt xâm lược đầu, ở Great Serpent Shrine.", "late": true}, {"area": "Ashina Castle", "src": "Lone Shadow Vilehand", "how": "Sau đợt xâm lược đầu, ở Upper Tower - Ashina Dojo.", "late": true}, {"area": "Ashina Castle", "src": "Chained Ogre (lần 2)", "how": "Sau đợt xâm lược đầu, tầng trệt Ashina Castle.", "late": true}, {"area": "Ashina Castle", "src": "Ashina Elite - Ujinari Mizuo", "how": "Sau đợt xâm lược cuối, dojo dưới phòng Isshin.", "late": true}, {"area": "Ashina Reservoir", "src": "Lone Shadow Longswordsman", "how": "Trong cái giếng Wolf ngồi lúc đầu game."}, {"area": "Ashina Reservoir", "src": "Seven Ashina Spears - Shikibu Toshikatsu Yamauchi", "how": "Cạnh Moon-view Tower."}, {"area": "Ashina Reservoir", "src": "Seven Ashina Spears - Shume Masaji Oniwa", "how": "Sau đợt xâm lược cuối.", "late": true}, {"area": "Ashina Depths", "src": "Snake Eyes Shirahagi", "how": "Miniboss ở Poison Pool."}, {"area": "Ashina Depths", "src": "Sau tượng khổng lồ", "how": "Hang sau Shirahagi, grapple lên, nhảy tường liên tục ra sau tượng lớn."}, {"area": "Ashina Depths", "src": "Tokujiro the Glutton", "how": "Miniboss ở Hidden Forest."}, {"area": "Ashina Depths", "src": "Headless Ape (2 hạt)", "how": "Guardian Ape's Burrow, cần hạ Guardian Ape ở Sunken Valley trước.", "count": 2}, {"area": "Ashina Depths", "src": "O'Rin of the Water", "how": "Miniboss ở Mibu Village."}, {"area": "Ashina Depths", "src": "Miếu tầng 2", "how": "Từ tượng Water Mill qua cầu sau O'Rin, chui dưới nhà qua sàn Shinobi, grapple lên tầng 2."}, {"area": "Ashina Depths", "src": "Rương đáy hồ Mibu", "how": "Cần Mibu Breathing Technique (hạ Corrupted Monk)."}, {"area": "Senpou Temple", "src": "Armored Warrior", "how": "Miniboss qua Shugendo."}, {"area": "Senpou Temple", "src": "Long-arm Centipede Sen'un", "how": "Miniboss ở Temple Grounds."}, {"area": "Senpou Temple", "src": "Tượng chìm dưới ao", "how": "Ao có 2 Treasure Carp cạnh tượng Temple Grounds; cần Mibu Breathing Technique."}, {"area": "Sunken Valley", "src": "Nghĩa địa", "how": "Từ tượng Under-Shrine Valley rẽ trái, nghĩa địa có Snake Eyes Rifleman và Vengeful Apparition."}, {"area": "Sunken Valley", "src": "Snake Eyes Shirafuji", "how": "Miniboss ở Sunken Valley."}, {"area": "Sunken Valley", "src": "Long-arm Centipede Giraffe", "how": "Miniboss ở Gun Fort."}, {"area": "Sunken Valley", "src": "Hố dưới miếu Giraffe", "how": "Nhảy xuống lỗ trong miếu, men trái tới vực, grapple lên bên phải; có Lesser Centipede canh."}, {"area": "Fountainhead Palace", "src": "Sakura Bull of the Palace", "how": "Miniboss ở Mibu Manor."}, {"area": "Fountainhead Palace", "src": "Đáy hồ cá chép lớn", "how": "Hố có Headless dưới đáy hồ Great Coloured Carp."}, {"area": "Fountainhead Palace", "src": "Okami Leader Shizu", "how": "Miniboss ở Great Sakura."}], "gourd_seeds": [{"area": "Ashina Outskirts", "src": "General Naomori Kawarada", "how": "Miniboss sau tượng Outskirts Wall - Gate Path."}, {"area": "Ashina Outskirts", "src": "Toà nhà sau Chained Ogre", "how": "Đi qua tượng Outskirts Wall - Stairway, hạ Chained Ogre rồi vào nhà."}, {"area": "Ashina Outskirts", "src": "Battlefield Memorial Mob", "how": "Mua 1000 sen cạnh chùa tháp của Tengu, sau khi hạ Gyoubu."}, {"area": "Ashina Outskirts", "src": "Fujioka the Info Broker", "how": "Mua 2000 sen sau khi ông ta dời về Dilapidated Temple."}, {"area": "Ashina Castle", "src": "Rương", "how": "Ngay trước tượng Upper Tower - Antechamber."}, {"area": "Senpou Temple", "src": "Trước Immortal Monk đầu tiên", "how": "Toà nhà đầu tiên đầy dế ở Senpou Temple."}, {"area": "Sunken Valley", "src": "Chòi nhỏ", "how": "Từ tượng Under-Shrine Valley đi tới tay súng thứ tư, leo tường bên trái."}, {"area": "Ashina Depths", "src": "Giữa Mibu Village", "how": "Cạnh cây phát sáng màu cam."}, {"area": "Fountainhead Palace", "src": "Rương", "how": "Phòng cuối cung điện, cạnh tượng Palace Grounds."}], "prosthetics": [{"weapon": 70000, "unlock": 9700, "area": "Ashina Outskirts", "how": "Shuriken Wheel: có sẵn đầu game.", "en": "Loaded Shuriken", "vi": "Shuriken", "have": true}, {"weapon": 71000, "unlock": 9710, "area": "Ashina Outskirts", "how": "Robert's Firecrackers: mua 500 sen ở Battlefield Memorial Mob hoặc Crow's Bed Memorial Mob.", "en": "Shinobi Firecracker", "vi": "Pháo tre", "have": false}, {"weapon": 72000, "unlock": null, "area": "Hirata Estate", "how": "Flame Barrel: cạnh đống lửa có bandit, bên phải tượng Estate Path.", "en": "Flame Vent", "vi": "Ống phun lửa", "have": true}, {"weapon": 73000, "unlock": null, "area": "Hirata Estate", "how": "Shinobi Axe of the Monkey: miếu nhỏ cạnh hai lính gác ở Hirata.", "en": "Loaded Axe", "vi": "Rìu tích hợp", "have": true}, {"weapon": 74000, "unlock": null, "area": "Hirata Estate", "how": "Mist Raven's Feathers: chùa tháp 3 tầng gần Bamboo Thicket Slope, có Interior Ministry Agent canh.", "en": "Mist Raven", "vi": "Cánh quạ sương mù", "have": false}, {"weapon": 78000, "unlock": null, "area": "Ashina Reservoir", "how": "Gyoubu's Broken Horn: rương trong nhà ở Reservoir, cần Gatehouse Key (lính cầm giáo trên cầu ra Abandoned Dungeon giữ).", "en": "Loaded Spear", "vi": "Giáo tích hợp", "have": false}, {"weapon": 75000, "unlock": null, "area": "Ashina Castle", "how": "Sabimaru: rương ở tầng dưới Upper Tower - Antechamber.", "en": "Sabimaru", "vi": "Sabimaru", "have": false}, {"weapon": 76000, "unlock": 9760, "area": "Ashina Castle", "how": "Iron Fortress: mua 1600 sen ở Blackhat Badger gần tượng Old Grave.", "en": "Loaded Umbrella", "vi": "Ô tích hợp", "have": false}, {"weapon": 79000, "unlock": 9790, "area": "Sunken Valley", "how": "Slender Finger: hạ Guardian Ape ở Bodhisattva Valley.", "en": "Finger Whistle", "vi": "Sáo tay", "have": false}, {"weapon": 77000, "unlock": null, "area": "Senpou Temple", "how": "Large Fan: ở Senpou Temple (wiki ko ghi rõ chỗ).", "en": "Divine Abduction", "vi": "Quạt ma giấu", "have": false}], "texts": [{"goods": 2920, "area": "Ashina Outskirts", "how": "Sculptor đưa khi có skill point đầu tiên.", "en": "Shinobi Esoteric Text", "vi": "Truyền thư kỹ thuật Shinobi", "have": true}, {"goods": 2921, "area": "Ashina Outskirts", "how": "Sculptor đưa khi lắp đủ 3 prosthetic.", "en": "Prosthetic Esoteric Text", "vi": "Truyền thư kỹ thuật tay giả Shinobi", "have": true}, {"goods": 2922, "area": "Ashina Outskirts", "how": "Tengu of Ashina: nhận việc săn chuột, giết con chuột nghe lén trên Ashina Castle Gate, rồi nói lại với Tengu.", "en": "Ashina Esoteric Text", "vi": "Truyền thư kiếm phái Ashina", "have": false}, {"goods": 2923, "area": "Senpou Temple", "how": "Miếu sau hang tối, qua ngôi chùa có tượng Main Hall.", "en": "Senpou Esoteric Text", "vi": "Truyền thư quyền pháp Tiên Phong tự", "have": false}, {"goods": 2924, "area": "Ashina Castle", "how": "Phải học combat art cuối của một cây skill; Tengu ở Great Serpent Shrine, Isshin hoặc Emma đưa.", "en": "Mushin Esoteric Text", "vi": "Truyền thư bí truyền phái Ashina Mushin", "have": false}], "memories": [{"flag": 9301, "goods": 5200, "area": "Ashina Outskirts", "en": "Gyoubu Masataka Oniwa", "how": "Ashina Castle Gate. Rơi thêm Mechanical Barrel (mở nâng cấp prosthetic).", "vi": "Oni Gyobu", "beaten": false, "memory_unused": false}, {"flag": 9302, "goods": 5201, "area": "Hirata Estate", "en": "Lady Butterfly", "how": "Cuối Hirata Estate.", "vi": "Huyễn ảo Điệp bà", "beaten": false, "memory_unused": false}, {"flag": 9303, "goods": 5202, "area": "Ashina Castle", "en": "Genichiro Ashina", "how": "Đỉnh Ashina Castle.", "vi": "Ashina Gen-ichiro", "beaten": false, "memory_unused": false}, {"flag": 9305, "goods": 5203, "area": "Senpou Temple", "en": "Folding Screen Monkeys", "how": "Illusive Hall (vào bằng chuông ở Senpou).", "vi": "Lũ khỉ bình phong", "beaten": false, "memory_unused": false}, {"flag": 9304, "goods": 5204, "area": "Sunken Valley", "en": "Guardian Ape", "how": "Bodhisattva Valley.", "vi": "Vượn sư tử", "beaten": false, "memory_unused": false}, {"flag": 9306, "goods": 5205, "area": "Ashina Depths", "en": "Corrupted Monk", "how": "Cầu ở Mibu Village.", "vi": "Phá giới tăng", "beaten": false, "memory_unused": false}, {"flag": 9307, "goods": 5213, "area": "Ashina Depths", "en": "Headless Ape", "how": "Guardian Ape's Burrow.", "vi": "Vượn sư tử không đầu", "beaten": false, "memory_unused": false}, {"flag": 9308, "goods": 5206, "area": "Ashina Castle", "en": "Great Shinobi Owl", "how": "Ashina Castle, sau khi lấy đủ đồ cho Kuro.", "vi": "Thượng Nhẫn - Cú", "beaten": false, "memory_unused": false}, {"flag": 9309, "goods": 5208, "area": "Fountainhead Palace", "en": "True Corrupted Monk", "how": "Fountainhead Palace.", "vi": "Phá giới tăng trong cung", "beaten": false, "memory_unused": false}, {"flag": 9310, "goods": 5209, "area": "Fountainhead Palace", "en": "Divine Dragon", "how": "Fountainhead Palace.", "vi": "Anh đào long", "beaten": false, "memory_unused": false}, {"flag": 9315, "goods": null, "area": "Ashina Castle", "en": "Emma, the Gentle Blade", "how": "Nhánh kết Shura.", "vi": null, "beaten": false, "memory_unused": false}, {"flag": 9316, "goods": 5212, "area": "Ashina Castle", "en": "Isshin Ashina", "how": "Nhánh kết Shura.", "vi": "Ashina Isshin", "beaten": false, "memory_unused": false}, {"flag": 9317, "goods": 5207, "area": "Hirata Estate", "en": "Owl (Father)", "how": "Hirata Estate bản Father's Bell Charm.", "vi": "Nghĩa phụ", "beaten": false, "memory_unused": false}, {"flag": 9313, "goods": 5210, "area": "Ashina Outskirts", "en": "Demon of Hatred", "how": "Flames of Hatred, sau đợt xâm lược cuối.", "vi": "Oán thán quỷ", "beaten": false, "memory_unused": false}, {"flag": 9312, "goods": 5211, "area": "Ashina Reservoir", "en": "Isshin, the Sword Saint", "how": "Boss cuối các kết bình thường.", "vi": "Kiếm thánh Ashina Isshin", "beaten": false, "memory_unused": false}], "idols": [{"area": "Ashina Outskirts", "en": "Dilapidated Temple", "vi": "Chùa hoang", "lit": true, "verified": true}, {"area": "Ashina Outskirts", "en": "Outskirts Wall - Gate Path", "vi": "Ngoại thành - Đường vào cổng thành", "lit": true, "verified": true}, {"area": "Ashina Outskirts", "en": "Outskirts Wall - Stairway", "vi": "Ngoại thành - Bậc thang Hổ khẩu", "lit": true, "verified": true}, {"area": "Ashina Outskirts", "en": "Ashina Outskirts", "vi": "Thành Ashina - Phố dưới thành", "lit": true, "verified": true}, {"area": "Ashina Outskirts", "en": "Underbridge Valley", "vi": "Thung lũng dưới cầu", "lit": false, "verified": true}, {"area": "Ashina Outskirts", "en": "Ashina Castle Fortress", "vi": "Bãi đất trước cổng chính", "lit": false, "verified": true}, {"area": "Ashina Outskirts", "en": "Ashina Castle Gate", "vi": "Cổng chính", "lit": false, "verified": true}, {"area": "Ashina Outskirts", "en": "Flames of Hatred", "vi": "Lửa oán thán", "lit": false, "verified": true}, {"area": "Hirata Estate", "en": "Dragonspring - Hirata Estate", "vi": "Bờ sông Ryusen - Dinh thự Hirata", "lit": true, "verified": true}, {"area": "Hirata Estate", "en": "Estate Path", "vi": "Đường trong dinh thự", "lit": true, "verified": true}, {"area": "Hirata Estate", "en": "Bamboo Thicket Slope", "vi": "Dốc trúc", "lit": false, "verified": true}, {"area": "Hirata Estate", "en": "Hirata Estate - Main Hall", "vi": "Dinh thự Hirata - Chính điện", "lit": false, "verified": true}, {"area": "Hirata Estate", "en": "Hirata Estate - Hidden Temple", "vi": "Dinh thự Hirata - Phật điện ẩn", "lit": false, "verified": true}, {"area": "Hirata Estate", "en": "Hirata Audience Chamber", "vi": "Dinh thự Hirata - Hành lang", "lit": false, "verified": true}, {"area": "Ashina Castle", "en": "Ashina Castle", "vi": "Thành Ashina - Thành chính", "lit": false, "verified": false}, {"area": "Ashina Castle", "en": "Upper Tower - Antechamber", "vi": "Tầng trên tháp Thiên thủ - Gian võ giả", "lit": false, "verified": false}, {"area": "Ashina Castle", "en": "Castle Tower Lookout", "vi": "Thiên thủ vọng lâu", "lit": false, "verified": false}, {"area": "Ashina Castle", "en": "Upper Tower - Kuro's Room", "vi": "Tầng trên tháp Thiên thủ - Gian đức Ngự Tử", "lit": false, "verified": false}, {"area": "Ashina Castle", "en": "Great Serpent Shrine", "vi": "Miếu Bạch xà", "lit": false, "verified": false}, {"area": "Ashina Castle", "en": "Abandoned Dungeon Entrance", "vi": "Cửa vào ngục hoang", "lit": false, "verified": false}, {"area": "Ashina Castle", "en": "Old Grave", "vi": "Mộ địa cổ", "lit": false, "verified": false}, {"area": "Ashina Castle", "en": "Upper Tower - Ashina Dojo", "vi": "Tầng trên tháp Thiên thủ - Đạo tràng phái Ashina", "lit": false, "verified": false}, {"area": "Ashina Castle", "en": "Near Secret Passage", "vi": "Lối vào mật đạo", "lit": false, "verified": false}, {"area": "Ashina Castle", "en": "Ashina Reservoir", "vi": "Thành Ashina - Khu hào Thủy thủ", "lit": false, "verified": false}, {"area": "Abandoned Dungeon", "en": "Underground Waterway", "vi": "Thủy lộ dưới lòng đất", "lit": false, "verified": false}, {"area": "Abandoned Dungeon", "en": "Bottomless Hole", "vi": "Vực gieo thân", "lit": false, "verified": false}, {"area": "Senpou Temple", "en": "Senpou Temple, Mt. Kongo", "vi": "Kim Cang sơn, Tiên Phong tự", "lit": false, "verified": false}, {"area": "Senpou Temple", "en": "Shugendo", "vi": "Tu Nghiệm đạo", "lit": false, "verified": false}, {"area": "Senpou Temple", "en": "Temple Grounds", "vi": "Khuôn viên", "lit": false, "verified": false}, {"area": "Senpou Temple", "en": "Main Hall", "vi": "Bảo điện", "lit": false, "verified": false}, {"area": "Senpou Temple", "en": "Inner Sanctum", "vi": "Nội viện", "lit": false, "verified": false}, {"area": "Senpou Temple", "en": "Sunken Valley Cavern", "vi": "Hang độc Lạc cốc", "lit": false, "verified": false}, {"area": "Senpou Temple", "en": "Bell Demon's Temple", "vi": "Quỷ chung đường", "lit": false, "verified": false}, {"area": "Sunken Valley", "en": "Sunken Valley", "vi": "Lạc cốc", "lit": false, "verified": false}, {"area": "Sunken Valley", "en": "Gun Fort", "vi": "Đồn thiết pháo", "lit": false, "verified": false}, {"area": "Sunken Valley", "en": "Riven Cave", "vi": "Lạc cốc - Hành lang sâu", "lit": false, "verified": false}, {"area": "Sunken Valley", "en": "Guardian Ape's Watering Hole", "vi": "Hồ nước Vượn sư tử", "lit": false, "verified": false}, {"area": "Sunken Valley", "en": "Under-Shrine Valley", "vi": "Thung lũng dưới miếu", "lit": false, "verified": false}, {"area": "Sunken Valley", "en": "Bodhisattva Valley", "vi": "Bồ Tát cốc", "lit": false, "verified": false}, {"area": "Ashina Depths", "en": "Poison Pool", "vi": "Vũng nước độc", "lit": false, "verified": false}, {"area": "Ashina Depths", "en": "Ashina Depths", "vi": "Đáy vực Ashina", "lit": false, "verified": false}, {"area": "Ashina Depths", "en": "Guardian Ape's Burrow", "vi": "Hang Vượn sư tử", "lit": false, "verified": false}, {"area": "Ashina Depths", "en": "Hidden Forest", "vi": "Mật lâm", "lit": false, "verified": false}, {"area": "Ashina Depths", "en": "Mibu Village", "vi": "Làng Thủy Sinh", "lit": false, "verified": false}, {"area": "Ashina Depths", "en": "Water Mill", "vi": "Chòi bánh xe nước", "lit": false, "verified": false}, {"area": "Ashina Depths", "en": "Wedding Cave Door", "vi": "Hang đá lên kiệu", "lit": false, "verified": false}, {"area": "Fountainhead Palace", "en": "Fountainhead Palace", "vi": "Đào Nguyên cung", "lit": false, "verified": false}, {"area": "Fountainhead Palace", "en": "Vermilion Bridge", "vi": "Cầu son đỏ", "lit": false, "verified": false}, {"area": "Fountainhead Palace", "en": "Mibu Manor", "vi": "Dinh thự Thủy Sinh", "lit": false, "verified": false}, {"area": "Fountainhead Palace", "en": "Flower Viewing Stage", "vi": "Sân khấu ngắm hoa", "lit": false, "verified": false}, {"area": "Fountainhead Palace", "en": "Great Sakura", "vi": "Tán anh đào lớn", "lit": false, "verified": false}, {"area": "Fountainhead Palace", "en": "Palace Grounds", "vi": "Nội lý", "lit": false, "verified": false}, {"area": "Fountainhead Palace", "en": "Feeding Grounds", "vi": "Điểm thả mồi", "lit": false, "verified": false}, {"area": "Fountainhead Palace", "en": "Near Pot Noble", "vi": "Quý nhân ngồi bình", "lit": false, "verified": false}, {"area": "Fountainhead Palace", "en": "Sanctuary", "vi": "Thần vực", "lit": false, "verified": false}], "vi_names": true, "names": {"bead": "Niệm Phật châu", "seed": "Hạt hồ lô"}}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById("data").textContent);
+const VIA={"Ashina Outskirts":"Ngoại thành Ashina","Hirata Estate":"Dinh thự Hirata","Ashina Castle":"Thành Ashina","Ashina Reservoir":"Khu hào Thủy thủ","Abandoned Dungeon":"Ngục hoang","Senpou Temple":"Tiên Phong tự","Sunken Valley":"Lạc cốc","Ashina Depths":"Đáy vực Ashina","Fountainhead Palace":"Đào Nguyên cung"};
+const AREAS=D.areas;
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="sekiro-checklist-v1";
+let ticks={};
+try{ticks=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){ticks={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ticks));document.getElementById("saved").textContent="Đã lưu tick"}catch(e){document.getElementById("saved").textContent="Trình duyệt ko cho lưu tick"}};
+const beadName=(D.names&&D.names.bead)||"Prayer Bead", seedName=(D.names&&D.names.seed)||"Gourd Seed";
+const items=[];
+D.prayer_beads.forEach((b,i)=>{const guess=D.beads_have>=1&&b.src==="General Naomori Kawarada";items.push({id:"bead"+i,area:b.area,kind:"bead",title:beadName+(b.count?" ×"+b.count:""),en:"Prayer Bead",src:b.src,how:b.how,late:!!b.late,auto:false,guess})});
+D.gourd_seeds.forEach((g,i)=>{const guess=D.seeds_used_est>=1&&g.src==="General Naomori Kawarada";items.push({id:"seed"+i,area:g.area,kind:"seed",title:seedName,en:"Gourd Seed",src:g.src,how:g.how,late:false,auto:false,guess})});
+D.prosthetics.forEach(p=>items.push({id:"tool"+p.weapon,area:p.area,kind:"tool",title:p.vi||p.en,en:p.en,src:"Nhẫn cụ tay giả",how:p.how,late:false,auto:p.have}));
+D.texts.forEach(t=>items.push({id:"text"+t.goods,area:t.area,kind:"text",title:t.vi||t.en,en:t.en,src:"Truyền thư",how:t.how,late:false,auto:t.have}));
+D.memories.forEach(m=>items.push({id:"boss"+m.flag,area:m.area,kind:"boss",title:m.vi||m.en,en:m.en,src:"Boss",how:m.how,late:["Owl (Father)","Demon of Hatred","Emma, the Gentle Blade","Isshin Ashina"].includes(m.en),auto:m.beaten}));
+D.idols.forEach((d,i)=>{const area=d.en==="Ashina Reservoir"||d.en==="Near Secret Passage"?"Ashina Reservoir":d.en==="Underground Waterway"||d.en==="Bottomless Hole"?"Abandoned Dungeon":d.area;items.push({id:"idol"+i,area:VIA[area]?area:d.area,kind:"idol",title:d.vi||d.en,en:d.en,src:"Sculptor's Idol",how:d.verified?"":"Map cờ vùng này chưa kiểm bằng save thật.",late:false,auto:d.lit})});
+const KINDS=[["bead","Prayer Bead"],["seed","Gourd Seed"],["tool","Prosthetic"],["text","Truyền thư"],["boss","Boss"],["idol","Tượng"]];
+const done=it=>it.auto||!!ticks[it.id];
+const st=it=>it.auto?"on":ticks[it.id]?"on":it.guess?"lk":"";
+let cur=AREAS[0];
+function figs(){
+  const c=k=>{const a=items.filter(i=>i.kind===k);return [a.filter(done).length,a.length]};
+  const t=c("tool"),x=c("text"),b=c("boss"),d=c("idol");
+  const f=[[`${D.beads_have}/40`,`${beadName} (Prayer Bead), theo save`],[`~${D.seeds_used_est+D.seeds_held}/9`,`${seedName} (Gourd Seed), Healing Gourd ${D.gourd_uses} lần`],[`${t[0]}/${t[1]}`,"prosthetic"],[`${x[0]}/${x[1]}`,"truyền thư skill"],[`${b[0]}/${b[1]}`,"boss đã hạ"],[`${d[0]}/${d[1]}`,"tượng đã thắp"]];
+  document.getElementById("figs").innerHTML=f.map(a=>`<div class="fg"><div class="v">${esc(a[0])}</div><div class="k">${esc(a[1])}</div></div>`).join("");
+  const nb=items.filter(i=>i.area==="Ashina Outskirts"&&!done(i)&&!i.late&&!i.guess&&(i.kind==="bead"||i.kind==="seed")).length;
+  document.getElementById("lede").innerHTML=`Đọc từ save ngày 27/07/2026. Ngoại thành Ashina còn <b>${nb} ${esc(beadName)}/${esc(seedName)}</b> chưa lấy (vài món cần hạ Gyoubu trước). Gần nhất: Chained Ogre ở Bậc thang Hổ khẩu, rơi Prayer Bead, và Gourd Seed trong toà nhà ngay sau nó.`;
+}
+function matrix(){
+  const head=`<tr><th>Loại</th>${AREAS.map(a=>`<th class="${a===cur?"cur":""}">${esc(VIA[a]||a)}</th>`).join("")}</tr>`;
+  const rows=KINDS.map(([k,l])=>`<tr><td>${esc(l)}</td>${AREAS.map(a=>`<td><span class="dots">${items.filter(i=>i.kind===k&&i.area===a).map(i=>`<i class="d ${st(i)}${i.late?" late":""}" title="${esc(i.title)}"></i>`).join("")}</span></td>`).join("")}</tr>`).join("");
+  document.getElementById("mx").innerHTML=`<thead>${head}</thead><tbody>${rows}</tbody>`;
+}
+function tabs(){
+  document.getElementById("tabs").innerHTML=AREAS.map(a=>{const n=items.filter(i=>i.area===a&&!done(i)&&!i.late).length;return `<button type="button" id="tab-${a.replace(/\W/g,"")}" data-a="${esc(a)}" aria-pressed="${a===cur}">${esc(VIA[a]||a)} · ${n}</button>`}).join("");
+}
+function list(){
+  const hd=document.getElementById("hideDone").checked, hl=document.getElementById("hideLate").checked;
+  const groups=KINDS.map(([k,l])=>{
+    const all=items.filter(i=>i.kind===k&&i.area===cur);
+    const vis=all.filter(i=>!(hd&&done(i))&&!(hl&&i.late));
+    if(!all.length)return "";
+    const rows=vis.map(i=>{
+      const tag=i.auto?`<span class="s auto">từ save</span>`:i.guess&&!ticks[i.id]?`<span class="s guess">có lẽ đã lấy</span>`:"";
+      const lt=i.late?`<span class="s late">về sau</span>`:"";
+      const sub=i.en&&i.en!==i.title?` <i>${esc(i.en)}</i>`:"";
+      const src=i.src&&!["Nhẫn cụ tay giả","Truyền thư","Boss","Sculptor's Idol"].includes(i.src)?`<b>${esc(i.src)}</b>. `:"";
+      return `<div class="row${done(i)?" done":""}"><input type="checkbox" id="c-${esc(i.id)}" data-id="${esc(i.id)}" ${done(i)?"checked":""} ${i.auto?"disabled":""} aria-label="${esc(i.title)}"><div><div class="t">${esc(i.title)}${sub}${tag}${lt}</div><div class="h">${src}${esc(i.how)}</div></div></div>`}).join("")||`<p class="mut">Ko còn gì trong mục này.</p>`;
+    return `<div class="grp"><h3>${esc(l)}<small>${all.filter(done).length}/${all.length}</small></h3>${rows}</div>`}).join("");
+  document.getElementById("list").innerHTML=groups;
+}
+function all(){figs();matrix();tabs();list()}
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.a;matrix();tabs();list()});
+document.getElementById("list").addEventListener("change",e=>{const c=e.target;if(!c.dataset.id)return;if(c.checked)ticks[c.dataset.id]=1;else delete ticks[c.dataset.id];save();all()});
+document.getElementById("hideDone").addEventListener("change",list);
+document.getElementById("hideLate").addEventListener("change",list);
+document.getElementById("reset").addEventListener("click",()=>{ticks={};save();all()});
+all();
+}
+</script>
+</body>
+</html>
