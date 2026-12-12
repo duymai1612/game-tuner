@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lộ trình Sekiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap">
+<style>
+/* VOICE everyday: a shinobi's field notebook, short orders, nothing extra
+   IDEA a scroll of hanko seals: each boss is a seal stamped red once beaten, each area a brush stroke filled by idols lit
+   PICTURE 15 boss seals + area strokes with idol counts, read straight from the save
+   COLOUR white paper, sumi ink, vermilion seal red, ash grey; night = sumi ground
+   TYPE Noto Serif 700 titles + Be Vietnam Pro text (Vietnamese diacritics)
+   LAYOUT laptop: title + stats row, then seals (left) beside area strokes (right); phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#161412,#ece8e2);--mut:light-dark(#6b6660,#a29c94);--line:light-dark(#e4e0da,#2c2926);--red:light-dark(#c8102e,#f0525f);--redsoft:light-dark(#fbe7ea,#3a1a1e);--ash:light-dark(#f3f1ee,#1c1a18)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Noto Serif",Georgia,serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+p{margin:0 0 10px}
+.lede{font-size:17px;max-width:68ch;margin-top:12px}
+.lede b{color:var(--red)}
+.src{color:var(--mut);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0;border-top:3px solid var(--ink);margin-top:22px}
+.stat{padding:12px 14px 10px 0;border-bottom:1px solid var(--line)}
+.stat .v{font-family:"Noto Serif",serif;font-size:clamp(24px,3vw,32px);font-weight:700;white-space:nowrap}
+.stat .k{font-size:14px;color:var(--mut)}
+.stat.hot .v{color:var(--red)}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.seals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.seal{aspect-ratio:1;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:13px;line-height:1.2;color:var(--mut);position:relative}
+.seal.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.seal.next{border-color:var(--red);color:var(--ink);font-weight:600;border-style:dashed}
+.seal small{position:absolute;top:4px;left:6px;font-size:13px;opacity:.7}
+.cap{font-size:14px;color:var(--mut);margin-top:8px}
+.areas{display:grid;gap:12px}
+.area{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:10px;align-items:center}
+.area .n{font-weight:600;font-size:15px}
+.bar{height:14px;background:var(--ash);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:7px}
+.area.cur .bar i{background:var(--red)}
+.area .c{font-size:14px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.area.cur .n::after{content:" · đang ở đây";color:var(--red);font-weight:500;font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);font-family:"Noto Serif",serif;font-weight:700;font-size:28px;line-height:1;color:var(--red)}
+ol.steps h3{margin:0 0 4px;font-size:17px}
+ol.steps p{margin:0;color:var(--ink)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--redsoft);color:var(--red);margin-left:6px;white-space:nowrap;font-weight:500}
+.tag.g{background:var(--ash);color:var(--mut)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+.loss{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px}
+.card{background:var(--ash);border-radius:8px;padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;font-size:15px}
+.big{font-family:"Noto Serif",serif;font-size:30px;font-weight:700;color:var(--red);line-height:1.1;margin-bottom:4px}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.cmd code{font:14px/1.45 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.cmd span{display:block;font-size:14px;color:var(--mut)}
+button{font:500 14px "Be Vietnam Pro",sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.dark{background:var(--ink);color:var(--bg)}
+.dark .src{color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
+@media(max-width:820px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.seals{grid-template-columns:repeat(3,minmax(0,1fr))}.area{grid-template-columns:minmax(0,8em) minmax(0,1fr) auto}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <h1>Lộ trình Sekiro: đầu Ashina Outskirts, chưa hạ boss nào</h1>
+    <p class="lede">Save lưu ngày 27/07/2026, đã sửa bằng tool ngày 06/12. Việc tiếp theo: <b>tiêu 10 skill point, hạ Chained Ogre lấy Prayer Bead và Gourd Seed ngay sau nó, rồi đánh Gyoubu Oniwa</b> ở Ashina Castle Gate. Danh sách đồ từng vùng: <a href="https://claude.ai/artifact/N3ZSREfEJoYTCUQKCSKd4t">Checklist item Sekiro</a>.</p>
+    <div class="stats">
+      <div class="stat hot"><div class="v">0/15</div><div class="k">boss chính đã hạ</div></div>
+      <div class="stat"><div class="v">6/56</div><div class="k">Sculptor's Idol đã thắp</div></div>
+      <div class="stat hot"><div class="v">10</div><div class="k">skill point chưa dùng</div></div>
+      <div class="stat"><div class="v">1/4</div><div class="k">Prayer Bead (đủ 4 đổi 1 chuỗi)</div></div>
+      <div class="stat"><div class="v">2</div><div class="k">lần uống Healing Gourd</div></div>
+      <div class="stat"><div class="v">20.211</div><div class="k">sen đang mang</div></div>
+      <div class="stat hot"><div class="v">3</div><div class="k">NPC bị Dragonrot</div></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0">
+  <div class="in hero">
+    <div>
+      <h2>Ấn boss</h2>
+      <div class="seals" id="seals"></div>
+      <p class="cap">Ô đỏ là boss đã hạ, đọc từ event flag trong save. Ô viền đứt là boss nên đánh tiếp.</p>
+    </div>
+    <div>
+      <h2>Tượng theo vùng</h2>
+      <div class="areas" id="areas"></div>
+      <p class="cap">Đã thắp: Dilapidated Temple, Outskirts Wall (Gate Path, Stairway), Ashina Outskirts, Dragonspring và Estate Path ở Hirata.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--ash)">
+  <div class="in grid2">
+    <div>
+      <h2>Làm gì tiếp, theo thứ tự</h2>
+      <ol class="steps">
+        <li><div><h3>Tiêu 10 skill point <span class="tag">ngay</span></h3><p>Nhánh Shinobi Arts: <b>Breath of Life: Light</b> (hồi máu mỗi lần deathblow) và <b>Mid-air Deflection</b>. Nhánh Prosthetic Arts: <b>Mid-air Prosthetic Tool</b>. Còn dư thì lấy kỹ năng bị động tăng sát thương hoặc đỡ đòn.</p></div></li>
+        <li><div><h3>Chained Ogre, rồi Gourd Seed ngay sau nó</h3><p>Ở Outskirts Wall - Stairway. Đốt Flame Vent cho nó hoảng rồi chém. Hạ được thì lấy Prayer Bead, rồi vào toà nhà phía sau nhặt Gourd Seed, mang về cho Emma để bình máu 2 → 3 lần uống. Kawarada có lẽ anh hạ rồi: save có 1 bead và bình 2 lần uống, khớp với đồ hắn rơi.</p></div></li>
+        <li><div><h3>Gom đủ 4 Prayer Bead</h3><p>Ở Outskirts còn General Tenzen Yamauchi (trước Underbridge Valley). Ở Hirata: Shinobi Hunter Enshin (Bamboo Thicket Slope), Juzou the Drunkard và một rương sau tường Shinobi. Đủ 4 thì nâng ở Sculptor's Idol để tăng máu và posture.</p></div></li>
+        <li><div><h3>Lấy Shinobi Firecracker <span class="tag g">nên có</span></h3><p>Mua Robert's Firecrackers 500 sen ở Battlefield hoặc Crow's Bed Memorial Mob, đưa Sculptor lắp. Sen anh dư rồi. Pháo làm thú, chó và ngựa của Gyoubu hoảng.</p></div></li>
+        <li><div><h3>Nâng prosthetic</h3><p>Trong túi đã có 50 Scrap Iron, 11 Black Gunpowder, 10 Yellow Gunpowder, 10 Fat Wax, 10 Scrap Magnetite. Menu nâng cấp ở Sculptor chỉ mở sau khi đưa Mechanical Barrel (Gyoubu rơi), nên đồ này để dành tới lúc đó.</p></div></li>
+        <li><div><h3>Đi tiếp Hirata Estate</h3><p>Anh đã mở Dragonspring và Estate Path, có Flame Barrel và Shinobi Axe rồi. Còn Mist Raven's Feathers ở chùa tháp gần Bamboo Thicket Slope. Cuối khu là boss Lady Butterfly.</p></div></li>
+        <li><div><h3>Đánh Gyoubu Oniwa <span class="tag">boss</span></h3><p>Ở Ashina Castle Gate, đi qua Underbridge Valley. Cách đánh: firecracker làm ngựa hoảng, grapple vào lưng khi hắn chạy xa, đánh từ phía sau ngựa. Hạ xong được Memory (đổi lấy Attack Power ở Sculptor) và mở đường vào Ashina Castle.</p></div></li>
+        <li><div><h3>Chữa Dragonrot</h3><p>Sculptor, Fine Son và Timid Maid đang bệnh; Rot Essence càng nhiều thì Unseen Aid càng hiếm. Sau Gyoubu, nói chuyện với Emma để nhận Dragon's Blood Droplet, dùng ở Sculptor's Idol. Các guide tả cách nhận hơi khác nhau, anh kiểm trong game.</p></div></li>
+      </ol>
+    </div>
+    <div>
+      <h2>Dùng trang bị</h2>
+      <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Đồ</th><th>Dùng khi</th></tr></thead>
+        <tbody>
+          <tr><td>Loaded Shuriken</td><td>Địch nhảy lùi, chạy trốn hoặc bay: ném lúc nó rời đất. Combo: ném rồi lao vào chém.</td></tr>
+          <tr><td>Flame Vent</td><td>Thú, Chained Ogre, địch có đồ giấy. Đốt xong chém liên tục khi chúng hoảng. Anh có 1 Black Gunpowder để nâng ở Sculptor.</td></tr>
+          <tr><td>Loaded Axe</td><td>Phá khiên gỗ. Bấm giữ để chém mạnh hơn.</td></tr>
+          <tr><td>Whirlwind Slash</td><td>Combat art đang lắp, hợp đánh đám lính. Đấu boss thì đổi qua Ichimonji khi có Ashina Esoteric Text.</td></tr>
+          <tr><td>Mikiri Counter</td><td>Đòn đâm (chữ 危 đỏ): lao tới giẫm lên vũ khí.</td></tr>
+          <tr><td>Item nhanh</td><td>Đang có: Gourd, Homeward Idol, Ceramic Shard, Fistful of Ash. Nên thêm <b>Pellet</b> (hồi máu, có 3 + 17 trong rương) và <b>Ako's Sugar</b> (tăng sát thương) trước khi vào boss.</td></tr>
+          <tr><td>Mibu Balloon of Wealth</td><td>Có 5 + 1 trong rương. Thả lúc cày sen để rơi nhiều hơn. Có tool thì ko cần.</td></tr>
+          <tr><td>FPS Unlocker</td><td>Đã cài: shortcut "Sekiro FPS Unlocker" ngoài Desktop. Mở game trước, rồi mở tool, đặt FPS bằng tần số màn hình.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Chết thì mất gì</h2>
+    <div class="loss">
+      <div class="card"><div class="big">½ sen</div><h3>Một nửa sen đang mang</h3><p>Sen cất trong Coin Purse ko mất. Nên mua đồ trước khi vào chỗ khó.</p></div>
+      <div class="card"><div class="big">½ XP</div><h3>Một nửa XP của thanh skill hiện tại</h3><p>Skill point đã có thì giữ nguyên. Save hiện có 227 XP trong thanh.</p></div>
+      <div class="card"><div class="big">Rot</div><h3>Dragonrot lan sang NPC</h3><p>Khi chết hẳn (ko hồi sinh), có thể thêm NPC mắc bệnh và tỉ lệ Unseen Aid giảm.</p></div>
+      <div class="card"><div class="big">0</div><h3>Item, skill, tiến độ</h3><p>Ko mất. Unseen Aid (ngẫu nhiên) giữ lại cả sen lẫn XP.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="in">
+    <h2>Bỏ phần cày bằng game-tuner</h2>
+    <p class="src">Thoát game trước. Tool tự backup vào ~/game/backups/sekiro. Sửa xong vào game kiểm, thoát bằng menu, đợi Steam Cloud sync.</p>
+    <div id="cmds"></div>
+  </div>
+</section>
+
+<footer class="band" style="padding-top:20px">
+  <div class="in src">Số liệu đọc từ S0000.sl2 bằng <code>sekiro/sekiro_save_tool.py</code> (info, progress, items). Cờ boss và tượng dùng ID từ SoulSplitter; thứ tự block của các vùng sau Hirata/Outskirts chưa kiểm bằng save thật. Mẹo chơi lấy từ guide cộng đồng (Fextralife), anh kiểm lại trong game.</div>
+</footer>
+
+<script>
+{
+const bosses=[["Gyoubu Oniwa",0,1],["Lady Butterfly",0,0],["Genichiro",0,0],["Folding Screen Monkeys",0,0],["Guardian Ape",0,0],["Corrupted Monk",0,0],["Headless Ape",0,0],["Great Shinobi Owl",0,0],["True Monk",0,0],["Emma",0,0],["Isshin Ashina",0,0],["Divine Dragon",0,0],["Owl (Father)",0,0],["Demon of Hatred",0,0],["Isshin, Sword Saint",0,0]];
+const areas=[["Ashina Outskirts",4,8,1],["Hirata Estate",2,6,0],["Ashina Castle",0,10,0],["Abandoned Dungeon",0,2,0],["Senpou Temple",0,7,0],["Sunken Valley",0,6,0],["Ashina Depths",0,7,0],["Fountainhead",0,9,0]];
+const cmds=[
+ ["python3 sekiro_save_tool.py progress","Xem boss và tượng sau mỗi buổi chơi"],
+ ["python3 sekiro_save_tool.py checklist --page docs/sekiro-checklist.html","Cập nhật trang checklist từ save"],
+ ["python3 sekiro_save_tool.py skill-points 10","Đặt skill point chưa dùng thay vì cày XP"],
+ ["python3 sekiro_save_tool.py add-sen 20000","Cộng sen để mua Gourd Seed, firecracker, Coin Purse"],
+ ["python3 sekiro_save_tool.py add-item \"Scrap Iron\" 30 \"Black Gunpowder\" 10 \"Lump of Fat Wax\" 5","Nguyên liệu nâng prosthetic"],
+ ["python3 sekiro_save_tool.py set-qty \"Spirit Emblem\" 200 --where storage","Emblem trong rương, khỏi mua lẻ"],
+ ["python3 sekiro_save_tool.py add-item Pellet 7 \"Ako's Sugar\" 5","Đồ tiêu hao trước boss"]
+];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("seals").innerHTML=bosses.map((b,i)=>`<div class="seal${b[1]?" on":""}${b[2]?" next":""}"><small>${i+1}</small>${esc(b[0])}</div>`).join("");
+document.getElementById("areas").innerHTML=areas.map(a=>`<div class="area${a[3]&&a[1]?" cur":""}"><div class="n">${esc(a[0])}</div><div class="bar"><i style="width:${Math.max(a[1]/a[2]*100,0)}%"></i></div><div class="c">${a[1]}/${a[2]}</div></div>`).join("");
+const box=document.getElementById("cmds");
+box.innerHTML=cmds.map((c,i)=>`<div class="cmd"><div><code>${esc(c[0])}</code><span>${esc(c[1])}</span></div><button type="button" id="cp${i}" data-i="${i}">Copy</button></div>`).join("");
+box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=cmds[+b.dataset.i][0];
+ Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{b.textContent="Đã copy";setTimeout(()=>b.textContent="Copy",1500)}).catch(()=>{b.textContent="Ko copy được"})});
+}
+</script>
+</body>
+</html>

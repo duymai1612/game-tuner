@@ -4,6 +4,7 @@ Trả lời bằng tiếng Việt. Repo gom tool sửa save và guide cho các g
 
 - [elden-ring/](elden-ring/CLAUDE.md): save editor, grace/boss tool, guide build và questline.
 - [phantom-blade-zero/](phantom-blade-zero/CLAUDE.md): tool sửa save PBZ.
+- [sekiro/](sekiro/CLAUDE.md): tool đọc và sửa save Sekiro.
 
 ## Luật chung
 - Repo public: ko commit save, SteamID, username Windows hay đường dẫn chứa chúng. Save backup để ngoài git.
